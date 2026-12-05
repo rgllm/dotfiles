@@ -10,10 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: shellcheck
-        run: shellcheck bootstrap.sh install.sh macos.sh scripts/*.sh skills-sync/*.sh home/.local/bin/*
+        run: shellcheck bootstrap.sh scripts/*.sh skills-sync/*.sh home/.local/bin/* home/.claude/hooks/*.sh && shellcheck -s bash home/.config/direnv/direnvrc
       - name: actionlint
         run: |
           bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
           ./actionlint -color
+
+  # Builds the whole nix-darwin system on a real Mac (free for public repos)
+  darwin:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - run: nix build .#darwinConfigurations.mac.system --print-build-logs

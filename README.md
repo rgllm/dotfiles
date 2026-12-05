@@ -1,6 +1,6 @@
 # dotfiles
 
-My macOS developer setup: shell, git, editor, terminal, AI agents, MCP servers, apps and macOS preferences.
+My macOS developer setup as a nix-darwin + home-manager flake: shell, git, editor, terminal, AI agents, MCP servers, apps, macOS preferences and background jobs.
 
 ## New Mac
 
@@ -8,51 +8,67 @@ My macOS developer setup: shell, git, editor, terminal, AI agents, MCP servers, 
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/rgllm/dotfiles/trunk/bootstrap.sh)"
 ```
 
-`bootstrap.sh` installs the Xcode Command Line Tools and Homebrew, clones this repo to `~/.dotfiles`, then runs `install.sh` and `macos.sh`. Re-run it (or `~/.dotfiles/install.sh`) any time; every step is idempotent.
+`bootstrap.sh` installs the Command Line Tools, Homebrew and Determinate Nix, clones this repo to `~/.dotfiles`, and runs the first `darwin-rebuild switch`. After that, apply changes with `rebuild` (alias for `sudo darwin-rebuild switch --flake ~/.dotfiles#mac`; Touch ID works for sudo). Every rebuild is a new generation, so `sudo darwin-rebuild --rollback` undoes one.
 
 Then:
 
 1. Bitwarden > Settings > Enable SSH agent. SSH keys live in the vault; `~/.ssh` only needs the `.pub` files, which also sign commits.
-2. Sign in to the App Store (Xcode and Transporter come from `mas`).
-3. `gh auth login`.
-4. Raycast > Settings > Advanced > Import, using the `.rayconfig` export from the old Mac.
+2. `bw login`, then `bw-unlock` so direnv can load project secrets.
+3. Sign in to the App Store (Xcode and Transporter come from `mas`), then `rebuild` again.
+4. `gh auth login`.
+5. Raycast > Settings > Advanced > Import, using the `.rayconfig` export from the old Mac.
 
 ## Layout
 
-| Path | What | How it is applied |
-|------|------|-------------------|
-| `home/` | Files that mirror `$HOME`: zsh, git, ssh, Ghostty, Neovim, mise, gh, Claude Code, `~/.local/bin` | Symlinked one file at a time; a real file in the way is moved to `~/.dotfiles-backup/<time>/` |
-| `seed/` | Configs the apps rewrite themselves (Codex, OpenLogi) | Copied only when missing |
-| `home/.cursor/mcp.json` | The MCP servers, one list for every agent | Cursor reads it; `install.sh` registers it in Claude Code and Codex |
-| `Brewfile` | Developer CLIs, apps, fonts, App Store apps | `brew bundle` |
-| `skills-sync/` | Keeps `~/.agents` in sync across Macs and links skills into each agent | launchd job every 15 min |
-| `macos.sh` | `defaults write` for Dock, Finder, keyboard, trackpad, text substitutions | Run by `bootstrap.sh`; re-run by hand |
-| `scripts/drift.sh` | Lists what is installed but not in the Brewfile, and the reverse | End of `install.sh` |
+| Path | What |
+|------|------|
+| `flake.nix`, `nix/darwin.nix` | macOS defaults, Touch ID sudo, Homebrew (from `Brewfile`), launchd jobs (skills-sync, weekly maintenance) |
+| `nix/home.nix` | Links every file in `home/` into `~`. The links point at the repo, not the Nix store, so edits apply without a rebuild |
+| `home/` | zsh, git, ssh, Ghostty, Neovim, mise, direnv, gh, Claude Code (settings, notification hook), Cursor MCP list, `~/.local/bin` |
+| `seed/` | Configs the apps rewrite themselves (Codex, OpenLogi): copied once by `scripts/setup.sh` |
+| `Brewfile` | Developer CLIs, apps, fonts, App Store apps |
+| `scripts/setup.sh` | Runs on every rebuild: seeds, MCP registration in Claude Code and Codex, skills hub clone, `~/.Brewfile.local`, mise tools, drift report |
+| `scripts/maintenance.sh` | Weekly: `brew upgrade`, `mise upgrade`, drift check, new dotfiles commits; notifies only when something needs you |
+| `scripts/drift.sh` | Installed vs `Brewfile` + `~/.Brewfile.local` |
+| `skills-sync/` | Keeps `~/.agents` in sync across Macs and linked into each agent |
 
 Not in the repo, by design:
 
-- `~/.zshrc.local`: machine-specific aliases and secrets, sourced by `.zshrc`.
-- `~/.Brewfile.local`: personal, non-developer apps for one Mac. `install.sh` and `drift.sh` read it too.
-- Keys, tokens and auth files.
+- `~/.zshrc.local`: machine-specific aliases.
+- `~/.gitconfig.local`: machine-specific git settings, including the repos `git maintenance` runs on.
+- `~/.Brewfile.local`: personal, non-developer apps for one Mac.
+- Keys, tokens, auth files and `.env` files.
+
+## Code
+
+Every repo lives at `~/dev/<owner>/<repo>`; repos without a remote go in `~/dev/local/`. `clone <repo>` or `clone <owner>/<repo>` clones into place, registers it for background `git maintenance`, and `cd`s into it. `~/projects` is Codex's scratch space.
+
+## Secrets
+
+Project secrets live in Bitwarden secure notes (`KEY=value` lines), not in `.env` files. In a project:
+
+```sh
+echo 'use bitwarden "env/<owner>/<repo>"' > .envrc && direnv allow
+```
+
+direnv exports them when you enter the folder. `bw-unlock` stores the vault session in the login keychain; `bw-lock` removes it.
 
 ## Shell
 
-Plain zsh, no framework: Starship prompt, brew's zsh-autosuggestions and zsh-syntax-highlighting, and mise for Node and Bun (it reads `.nvmrc`). Startup is about 80 ms. Profile with `zsh -i -c 'zmodload zsh/zprof; source ~/.zshrc; zprof'`.
+Plain zsh, no framework: Starship prompt, Homebrew's zsh-autosuggestions and zsh-syntax-highlighting, mise for Node and Bun (it reads `.nvmrc`), direnv, zoxide, fzf. Startup is about 80 ms.
 
 ## Git
 
-Commits and tags are signed with SSH keys (`gpg.format = ssh`). Remotes under `rgllm/` use `~/.gitconfig-personal`. Register each `.pub` as a signing key on GitHub (`gh ssh-key add --type signing`) so commits show as Verified.
+Signed with SSH keys (`gpg.format = ssh`). Remotes under `rgllm/` use `~/.gitconfig-personal`. Also on: histogram diffs, rerere, prune on fetch, branches sorted by recent commit. Register each `.pub` on GitHub as a signing key (`gh ssh-key add --type signing`) so commits show as Verified.
 
 ## AI agents
 
-Claude Code, Codex, Cursor, Antigravity and T3 Code.
+Claude Code, Codex, Cursor, Antigravity and T3 Code. Claude Code sends a macOS notification when it finishes or needs input (unless Ghostty is in front); Codex uses its built-in TUI notifications.
 
-`~/.agents` is a clone of the private repo `rgllm/agents`: `AGENTS.md` (the global instructions for every agent), `skills/` and `.skill-lock.json`. It stays private and separate, because skills-sync commits and pushes it on its own.
+`~/.agents` is the private repo `rgllm/agents`: `AGENTS.md` (global instructions for every agent), `skills/` and `.skill-lock.json`. Every 15 minutes `skills-sync/skills-sync.sh`:
 
-Every 15 minutes `skills-sync/skills-sync.sh`:
-
-1. commits local changes in `~/.agents` (`sync: <host>`), rebases on the remote and pushes,
-2. once a day runs `npx skills update` in a throwaway worktree and opens (or updates) a pull request from the `skills-update` branch. Upstream skill changes reach the Macs only after you review and merge it,
+1. commits local changes in `~/.agents`, rebases on the remote and pushes,
+2. once a day runs `npx skills update` in a throwaway worktree and opens (or updates) a pull request from the `skills-update` branch. Upstream skill changes reach the Macs only after you merge it,
 3. links every skill into each folder in `skills-sync/targets.conf` and prunes links to deleted skills,
 4. links each agent's global instructions file (`skills-sync/instructions.conf`) to `~/.agents/AGENTS.md`.
 
@@ -63,21 +79,18 @@ Every 15 minutes `skills-sync/skills-sync.sh`:
 | Antigravity | `~/.gemini/config/skills` (links) | `~/.gemini/AGENTS.md` (link) |
 | Cursor | `~/.cursor/skills` (links) | - |
 
-| Task | Command |
-|------|---------|
-| Add a skill | `npx skills add <owner/repo> -g` |
-| Sync now | `launchctl kickstart gui/$(id -u)/dev.skills-sync` |
-| Preview linking | `~/.dotfiles/skills-sync/skills-sync.sh --dry-run` |
-| Log | `~/Library/Logs/skills-sync.log` |
+MCP servers: one list in `home/.cursor/mcp.json`. Cursor reads it; `scripts/setup.sh` registers it in Claude Code and Codex.
 
-Project-specific skills live in their project (`<repo>/.agents/skills`), not in the hub.
+## Updates, all reviewed
+
+- `flake.lock`: a weekly workflow runs `nix flake update`, builds the system on macOS, and opens a pull request only if the build passes.
+- GitHub Actions versions: Dependabot.
+- Skills: the `skills-update` pull request on `rgllm/agents`.
+- Homebrew and mise: the weekly maintenance job.
+
+CI runs shellcheck and actionlint, and builds the full nix-darwin system on a macOS runner (free for public repos).
 
 ## Not installable with Homebrew
 
 - Setapp: Bartender, CleanShot X, CleanMyMac, Amie.
 - Cursor and T3 Code (Nightly) update themselves (the `cursor` cask now installs Grok Build).
-
-## Keeping it honest
-
-- Run `scripts/drift.sh` after installing or removing anything. Add the package to `Brewfile` (developer) or `~/.Brewfile.local` (personal), or uninstall it.
-- CI runs shellcheck and actionlint on every push.

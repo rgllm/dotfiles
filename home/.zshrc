@@ -58,6 +58,7 @@ alias glg='git log --oneline --graph --decorate --all'
 alias gclean='git reset --hard HEAD && git clean -fd'
 alias d='docker'
 alias dc='docker compose'
+alias rebuild='sudo darwin-rebuild switch --flake ~/.dotfiles#mac'
 alias flushdns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
 
 # Functions
@@ -68,6 +69,27 @@ ips() { ipconfig getifaddr en0 || ipconfig getifaddr en1 || echo "no ip"; }
 ports() { lsof -nP -iTCP -sTCP:LISTEN; }
 ql() { qlmanage -p "$@" >/dev/null 2>&1 & }
 cdf() { cd "$(fd -t d . "${1:-.}" | fzf)" || return 1; }
+
+# clone <owner/repo | repo>: clone into ~/dev/<owner>/<repo> (owner defaults to rgllm) and cd into it
+clone() {
+  local repo="$1"
+  [[ $repo == */* ]] || repo="rgllm/$repo"
+  local dest="$HOME/dev/$repo"
+  if [ ! -d "$dest" ]; then
+    gh repo clone "$repo" "$dest" || return 1
+    git -C "$dest" maintenance register --config-file "$HOME/.gitconfig.local"
+  fi
+  cd "$dest"
+}
+
+# Bitwarden session for direnv's `use bitwarden` (kept in the login keychain)
+bw-unlock() {
+  local session
+  session="$(bw unlock --raw)" || return 1
+  security add-generic-password -U -a "$USER" -s bw-session -w "$session"
+  BW_SESSION="$session" bw sync >/dev/null && echo "Bitwarden unlocked for direnv."
+}
+bw-lock() { security delete-generic-password -a "$USER" -s bw-session >/dev/null 2>&1; bw lock >/dev/null; }
 
 # SSH to the Air with a dark red Ghostty background, restored on exit (incl. Ctrl-C)
 ssh() {

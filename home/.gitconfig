@@ -10,9 +10,29 @@
 	path = ~/.gitconfig-personal
 
 
-
 [init]
 	defaultBranch = trunk
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+
+[rerere]
+	enabled = true
+	autoupdate = true
+
+[branch]
+	sort = -committerdate
+
+[column]
+	ui = auto
+
+[help]
+	autocorrect = prompt
 
 [pull]
 	rebase = true
@@ -63,6 +83,12 @@
 
 [commit]
 	gpgsign = true
+	verbose = true
 
 [tag]
 	gpgsign = true
+	sort = -version:refname
+
+# Machine-specific settings, e.g. the repos `git maintenance` runs on (not in the repo)
+[include]
+	path = ~/.gitconfig.local

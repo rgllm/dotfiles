@@ -29,3 +29,6 @@ enabled = true
 
 [plugins."cloudflare@openai-curated"]
 enabled = true
+
+[tui]
+notifications = true

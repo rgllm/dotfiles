@@ -1,9 +1,10 @@
 #!/bin/bash
 # Fresh Mac: bash -c "$(curl -fsSL https://raw.githubusercontent.com/rgllm/dotfiles/trunk/bootstrap.sh)"
-# Installs Xcode Command Line Tools and Homebrew, clones this repo, then runs install.sh and macos.sh.
+# Installs the Command Line Tools, Homebrew and Determinate Nix, clones this repo,
+# then applies the flake with nix-darwin. Safe to re-run.
 set -euo pipefail
 
-DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
+DOTFILES="$HOME/.dotfiles"
 
 if ! xcode-select -p >/dev/null 2>&1; then
   xcode-select --install
@@ -11,14 +12,28 @@ if ! xcode-select -p >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! command -v brew >/dev/null 2>&1; then
+if [ ! -x /opt/homebrew/bin/brew ]; then
   NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
-eval "$(/opt/homebrew/bin/brew shellenv)"
+
+if [ ! -x /nix/var/nix/profiles/default/bin/nix ]; then
+  curl -fsSL https://install.determinate.systems/nix | sh -s -- install --determinate --no-confirm
+fi
+export PATH="/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:$PATH"
 
 if [ ! -d "$DOTFILES/.git" ]; then
   git clone https://github.com/rgllm/dotfiles.git "$DOTFILES"
 fi
 
-"$DOTFILES/install.sh"
-"$DOTFILES/macos.sh"
+# nix-darwin refuses to replace shell files it did not write
+for f in /etc/zshrc /etc/zshenv /etc/bashrc; do
+  if [ -f "$f" ] && [ ! -L "$f" ]; then
+    sudo mv "$f" "$f.before-nix-darwin"
+  fi
+done
+
+if command -v darwin-rebuild >/dev/null 2>&1; then
+  sudo darwin-rebuild switch --flake "$DOTFILES#mac"
+else
+  sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake "$DOTFILES#mac"
+fi
