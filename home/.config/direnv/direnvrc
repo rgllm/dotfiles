@@ -1,18 +1,23 @@
-# use bitwarden <item>: export the KEY=VALUE lines stored in a Bitwarden secure note's notes.
+# use bitwarden <item>...: export the KEY=VALUE lines stored in Bitwarden secure notes.
 # In .envrc:  use bitwarden "env/<owner>/<repo>"
+# A note holds at most ~7 KB, so a large env file can be split across several items.
 # Needs an unlocked vault session in the keychain: run `bw-unlock` (see ~/.zshrc).
 use_bitwarden() {
-  local item="$1" session notes line key value
+  local session item notes line key value
   session="$(security find-generic-password -a "$USER" -s bw-session -w 2>/dev/null)" ||
     { log_error "Bitwarden is locked: run bw-unlock"; return 1; }
-  notes="$(BW_SESSION="$session" bw get notes "$item" 2>/dev/null)" ||
-    { log_error "Bitwarden: cannot read \"$item\" (run bw-unlock)"; return 1; }
-  while IFS= read -r line || [ -n "$line" ]; do
-    line="${line#export }"
-    [[ -z "$line" || "$line" == \#* || "$line" != *=* ]] && continue
-    key="${line%%=*}"
-    value="${line#*=}"
-    value="${value%\"}"; value="${value#\"}"; value="${value%\'}"; value="${value#\'}"
-    export "$key=$value"
-  done <<<"$notes"
+  for item in "$@"; do
+    # `bw get` matches substrings, so pick the item whose name is exactly $item
+    notes="$(BW_SESSION="$session" bw list items --search "$item" 2>/dev/null |
+      jq -er --arg n "$item" 'map(select(.name == $n)) | if length == 1 then .[0].notes else error end')" ||
+      { log_error "Bitwarden: no single item named \"$item\" (or locked: run bw-unlock)"; return 1; }
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="${line#export }"
+      [[ -z "$line" || "$line" == \#* || "$line" != *=* ]] && continue
+      key="${line%%=*}"
+      value="${line#*=}"
+      value="${value%\"}"; value="${value#\"}"; value="${value%\'}"; value="${value#\'}"
+      export "$key=$value"
+    done <<<"$notes"
+  done
 }
