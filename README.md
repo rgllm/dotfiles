@@ -51,7 +51,7 @@ Project secrets live in Bitwarden secure notes (`KEY=value` lines), not in `.env
 echo 'use bitwarden "env/<owner>/<repo>"' > .envrc && direnv allow
 ```
 
-direnv exports them when you enter the folder. `bw-unlock` stores the vault session in the login keychain; `bw-lock` removes it.
+direnv exports them when you enter the folder. A note holds about 7 KB; split a larger file across items and list them all: `use bitwarden "env/a" "env/a/part-2"`. Item names must be unique, since lookups are by exact name. `bw-unlock` stores the vault session in the login keychain; `bw-lock` removes it.
 
 ## Shell
 

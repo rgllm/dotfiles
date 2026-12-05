@@ -9,7 +9,6 @@
 [includeIf "hasconfig:remote.*.url:https://github.com/rgllm/**"]
 	path = ~/.gitconfig-personal
 
-
 [init]
 	defaultBranch = trunk
 
