@@ -1,0 +1,74 @@
+# Ghostty - One Dark Muted (Extracted from iTerm2)
+# Typography
+font-family = GeistMono Nerd Font
+font-size = 14
+adjust-cell-height = 10%
+
+# Core Colors (Dimmed background, soft foreground)
+background = 282c34
+foreground = abb2bf
+cursor-color = 528bff
+
+# Selection colors matching your screenshot
+selection-background = 3e4452
+selection-foreground = abb2bf
+
+# ANSI Palette (One Dark Muted)
+palette = 0=#5c6370
+palette = 1=#e06c75
+palette = 2=#98c379
+palette = 3=#e5c07b
+palette = 4=#61afef
+palette = 5=#c678dd
+palette = 6=#56b6c2
+palette = 7=#abb2bf
+palette = 8=#7f848e
+palette = 9=#e06c75
+palette = 10=#98c379
+palette = 11=#e5c07b
+palette = 12=#61afef
+palette = 13=#c678dd
+palette = 14=#56b6c2
+palette = 15=#ffffff
+
+# Keeps Vim/eza directories soft instead of blowing out to bright neon
+bold-is-bright = false
+
+# Window & Chrome (Transparent titlebar allows tabs, ghostty theme inherits background)
+macos-titlebar-style = transparent
+window-theme = ghostty
+window-padding-x = 16
+window-padding-y = 16
+
+# --- AI & Agent Workflow Optimizations ---
+background-opacity = 0.98
+background-blur-radius = 20
+scrollback-limit = 500000
+
+# Quake-style drop-down terminal for Codex/Agents (requires macOS Accessibility permission)
+keybind = global:cmd+shift+space=toggle_quick_terminal
+
+# Clipboard Mastery
+copy-on-select = clipboard
+clipboard-read = allow
+clipboard-write = allow
+clipboard-trim-trailing-spaces = true
+
+# Agent Pane Management (Cmd+D splits, Cmd+H/J/K/L navigates)
+keybind = cmd+d=new_split:right
+keybind = cmd+shift+d=new_split:down
+keybind = cmd+h=goto_split:left
+keybind = cmd+l=goto_split:right
+keybind = cmd+k=goto_split:up
+keybind = cmd+j=goto_split:down
+
+# --- Core Behavior ---
+cursor-style = bar
+cursor-style-blink = true
+shell-integration = zsh
+macos-option-as-alt = true
+mouse-hide-while-typing = true
+window-save-state = always
+confirm-close-surface = false
+quit-after-last-window-closed = true
+resize-overlay = always

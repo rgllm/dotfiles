@@ -1,0 +1,31 @@
+# Curated Codex config. install.sh copies it only when ~/.codex/config.toml is missing,
+# because Codex rewrites that file (project trust, desktop state, hook hashes).
+# MCP servers come from home/.cursor/mcp.json via install.sh.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+personality = "pragmatic"
+approval_policy = "never"
+approvals_reviewer = "user"
+sandbox_mode = "danger-full-access"
+
+[features]
+js_repl = false
+memories = true
+
+[memories]
+generate_memories = true
+use_memories = true
+
+[marketplaces.t3-pstack]
+source_type = "git"
+source = "https://github.com/chhoumann/t3-pstack.git"
+ref = "v2.7.1"
+
+[plugins."t3-pstack@t3-pstack"]
+enabled = true
+
+[plugins."github@openai-curated"]
+enabled = true
+
+[plugins."cloudflare@openai-curated"]
+enabled = true

@@ -1,0 +1,19 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "theme": "dark",
+  "extraKnownMarketplaces": {
+    "t3-pstack": {
+      "source": {
+        "source": "github",
+        "repo": "chhoumann/t3-pstack"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "t3-pstack@t3-pstack": true
+  }
+}

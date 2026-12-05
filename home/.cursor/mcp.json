@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "executor": {
+      "url": "https://executor.sh/rgllm/mcp"
+    },
+    "rgllmhq": {
+      "url": "https://hq.rgllm.eu/mcp"
+    }
+  }
+}

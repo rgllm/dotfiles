@@ -1,0 +1,68 @@
+[user]
+	name = Rogério Moreira
+	email = me@rgllm.com
+	signingkey = ~/.ssh/id_ed25519_personal.pub
+
+[includeIf "hasconfig:remote.*.url:git@github.com:rgllm/**"]
+	path = ~/.gitconfig-personal
+
+[includeIf "hasconfig:remote.*.url:https://github.com/rgllm/**"]
+	path = ~/.gitconfig-personal
+
+
+
+[init]
+	defaultBranch = trunk
+
+[pull]
+	rebase = true
+
+[rebase]
+	autosquash = true
+	autostash = true
+	missingCommitsCheck = warn
+
+[push]
+	default = current
+	followTags = true
+	autoSetupRemote = true
+
+[merge]
+	ff = only
+	conflictStyle = zdiff3
+
+[core]
+	editor = nvim
+	autocrlf = input
+	pager = diff-so-fancy | less --tabs=4 -RFX
+	quotepath = false
+
+[color]
+	ui = auto
+
+[github]
+	user = rgllm
+
+[alias]
+	recent = !git for-each-ref --sort=committerdate --format='%(committerdate:relative) %(refname:short)' refs/heads/ | tail -10
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+# Commits and tags are signed with SSH keys (Bitwarden SSH agent, or the key file next to the .pub)
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+
+[commit]
+	gpgsign = true
+
+[tag]
+	gpgsign = true
