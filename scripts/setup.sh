@@ -27,6 +27,12 @@ while IFS=$'\t' read -r name url; do
   fi
 done < <(jq -r '.mcpServers | to_entries[] | [.key, .value.url] | @tsv' "$MCP")
 
+# Bitwarden account is on the EU server; the CLI can only change it while logged out.
+if has bw && [ "$(bw status 2>/dev/null | jq -r .serverUrl)" != "https://vault.bitwarden.eu" ] &&
+  [ "$(bw status 2>/dev/null | jq -r .status)" = "unauthenticated" ]; then
+  bw config server https://vault.bitwarden.eu >/dev/null
+fi
+
 # Skills hub (private). Needs the SSH key, so it is skipped until GitHub access works.
 if [ ! -d "$HOME/.agents/.git" ]; then
   git clone -q git@github.com:rgllm/agents.git "$HOME/.agents" || echo "could not clone rgllm/agents yet"
