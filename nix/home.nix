@@ -9,7 +9,7 @@ in
   home-manager.useGlobalPkgs = true;
   home-manager.backupFileExtension = "hm-backup";
 
-  home-manager.users.${user} = { config, lib, ... }:
+  home-manager.users.${user} = { config, lib, pkgs, ... }:
     let
       root = toString ../home;
       relative = path: lib.removePrefix "${root}/" (toString path);
@@ -17,6 +17,9 @@ in
     in
     {
       home.stateVersion = "25.05";
+
+      # zsh plugins Homebrew does not package; ~/.zshrc sources them from /etc/profiles/per-user
+      home.packages = [ pkgs.zsh-fzf-tab ];
 
       home.file = lib.genAttrs files (rel: {
         source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/${rel}";

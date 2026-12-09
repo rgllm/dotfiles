@@ -35,9 +35,28 @@ _zcompdump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
 mkdir -p "${_zcompdump%/*}"
 if [[ -n $_zcompdump(#qN.mh-24) ]]; then compinit -C -d "$_zcompdump"; else compinit -d "$_zcompdump"; fi
 unset _zcompdump
-zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*:git-checkout:*' sort false
+
+# fzf-tab (from nix/home.nix): Tab opens fzf with previews; < and > switch groups. Before autosuggestions/highlighting.
+_fzf_tab="/etc/profiles/per-user/$USER/share/fzf-tab/fzf-tab.plugin.zsh"
+if [[ -r $_fzf_tab ]]; then
+  zstyle ':completion:*' menu no
+  zstyle ':fzf-tab:*' use-fzf-default-opts yes
+  zstyle ':fzf-tab:*' switch-group '<' '>'
+  zstyle ':fzf-tab:complete:(cd|z|__zoxide_z|eza|ls):*' fzf-preview 'eza --tree --level=2 --icons --color=always $realpath'
+  zstyle ':fzf-tab:complete:(bat|cat|nvim|vim):*' fzf-preview '[[ -d $realpath ]] && eza -1 --icons --color=always $realpath || bat --color=always --style=numbers --line-range=:200 $realpath'
+  zstyle ':fzf-tab:complete:git-(checkout|switch|log|rebase|merge):*' fzf-preview 'git log --oneline --color=always -20 $word'
+  zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-preview 'git diff --color=always -- $realpath | delta --paging=never'
+  zstyle ':fzf-tab:complete:kill:argument-rest' fzf-preview 'ps -o pid,%cpu,%mem,command -p $word'
+  zstyle ':fzf-tab:complete:(-command-|-parameter-|-brace-parameter-|export|unset):*' fzf-preview 'echo ${(P)word}'
+  source "$_fzf_tab"
+else
+  zstyle ':completion:*' menu select
+fi
+unset _fzf_tab
 
 # Keys: Up/Down search history by the typed prefix
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search

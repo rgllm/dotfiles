@@ -28,7 +28,7 @@ Then:
 | `seed/` | Configs the apps rewrite themselves (Codex, OpenLogi): copied once by `scripts/setup.sh` |
 | `Brewfile` | Developer CLIs, apps, fonts, App Store apps |
 | `scripts/setup.sh` | Runs on every rebuild: seeds, MCP registration in Claude Code and Codex, skills hub clone, `~/.Brewfile.local`, mise tools, drift report |
-| `scripts/maintenance.sh` | Weekly: `brew upgrade`, `mise upgrade`, drift check, new dotfiles commits, newer GitHub Actions majors; notifies only when something needs you |
+| `scripts/maintenance.sh` | Weekly: `brew upgrade`, `mise upgrade`, drift check, new dotfiles commits, newer GitHub Actions majors, old Claude Code and cursor-agent versions pruned; notifies only when something needs you |
 | `scripts/drift.sh` | Installed vs `Brewfile` + `~/.Brewfile.local` |
 | `skills-sync/` | Keeps `~/.agents` in sync across Macs and linked into each agent |
 
@@ -59,6 +59,7 @@ Plain zsh, no framework: Homebrew's zsh-autosuggestions and zsh-syntax-highlight
 
 - Prompt (`home/.config/starship.toml`): `<owner>/<repo>` with the repo name in bold, branch, a `wt` badge inside git worktrees, file counts and `+added -deleted` lines (what an agent has touched), a lock when direnv loaded Bitwarden secrets, toolchain versions on the right, duration of commands over 3 s, and the host only over SSH.
 - History: Ctrl-R is atuin (fuzzy, with each command's folder, duration and exit code; in a repo it cycles to "only this repo"); Up still searches by the typed prefix. `atuin stats` charts your most used commands. History stays local: set `auto_sync = true` after `atuin register` to share it with the Air.
+- Tab completion is fzf-tab (from `nix/home.nix`; Homebrew does not package it): fuzzy menu with previews of folders, files, branch logs, diffs and processes; `<` and `>` switch groups.
 - fzf: Ctrl-T previews files with bat, Alt-C previews folders with eza; Ctrl-/ toggles the preview.
 - `repo [query]`: fuzzy-jump to any repo in `~/dev`, previewing its latest commits. `y`: yazi file manager with image/PDF/video previews in Ghostty; you land where you quit.
 - `lg`: lazygit, with delta diffs. Git pages through delta (syntax highlighting, line numbers, `n`/`N` between files).

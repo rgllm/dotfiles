@@ -10,6 +10,20 @@ brew update -q && brew upgrade -q || issues+=("brew upgrade failed")
 mise upgrade -q || issues+=("mise upgrade failed")
 "$DOTFILES/scripts/drift.sh" || issues+=("Brewfile drift: run scripts/drift.sh")
 
+# Agent CLIs keep every version they download (~500 MB each): keep the one in use and the newest other
+prune_versions() {
+  local dir="$1" link="$2" in_use old
+  [ -d "$dir" ] && [ -L "$link" ] || return 0
+  in_use="$(readlink "$link")"; in_use="${in_use#"$dir"/}"; in_use="${in_use%%/*}"
+  [ -e "$dir/$in_use" ] || return 0
+  # shellcheck disable=SC2010,SC2012 # version names have no spaces
+  ls -t "$dir" | grep -vxF "$in_use" | tail -n +2 | while read -r old; do
+    rm -rf "${dir:?}/$old" && echo "pruned $dir/$old"
+  done
+}
+prune_versions "$HOME/.local/share/claude/versions" "$HOME/.local/bin/claude"
+prune_versions "$HOME/.local/share/cursor-agent/versions" "$HOME/.local/bin/cursor-agent"
+
 if git -C "$DOTFILES" fetch -q; then
   behind="$(git -C "$DOTFILES" rev-list --count 'HEAD..@{upstream}')"
   [ "$behind" -gt 0 ] && issues+=("dotfiles: $behind new commits; pull and run rebuild")
