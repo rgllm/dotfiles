@@ -28,7 +28,7 @@ Then:
 | `seed/` | Configs the apps rewrite themselves (Codex, OpenLogi): copied once by `scripts/setup.sh` |
 | `Brewfile` | Developer CLIs, apps, fonts, App Store apps |
 | `scripts/setup.sh` | Runs on every rebuild: seeds, MCP registration in Claude Code and Codex, skills hub clone, `~/.Brewfile.local`, mise tools, drift report |
-| `scripts/maintenance.sh` | Weekly: `brew upgrade`, `mise upgrade`, drift check, new dotfiles commits; notifies only when something needs you |
+| `scripts/maintenance.sh` | Weekly: `brew upgrade`, `mise upgrade`, drift check, new dotfiles commits, newer GitHub Actions majors; notifies only when something needs you |
 | `scripts/drift.sh` | Installed vs `Brewfile` + `~/.Brewfile.local` |
 | `skills-sync/` | Keeps `~/.agents` in sync across Macs and linked into each agent |
 
@@ -92,7 +92,7 @@ MCP servers: one list in `home/.cursor/mcp.json`. Cursor reads it; `scripts/setu
 ## Updates
 
 - `flake.lock`: a weekly workflow runs `nix flake update`, builds the system on macOS, and commits to `trunk` only if the build passes. The maintenance job then reports the new commit; `rebuild` applies it.
-- GitHub Actions versions: Dependabot.
+- GitHub Actions versions: the weekly maintenance job notifies when a newer major of an action is released.
 - Skills: the `skills-update` pull request on `rgllm/agents`.
 - Homebrew and mise: the weekly maintenance job.
 
