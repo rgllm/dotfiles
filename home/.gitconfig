@@ -53,8 +53,19 @@
 [core]
 	editor = nvim
 	autocrlf = input
-	pager = diff-so-fancy | less --tabs=4 -RFX
+	pager = delta
 	quotepath = false
+
+[interactive]
+	diffFilter = delta --color-only
+
+# n/N jump between files; `git -c delta.side-by-side=true diff` for two columns
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = OneHalfDark
+	hyperlinks = true
+	hyperlinks-file-link-format = "file://{path}#{line}"
 
 [color]
 	ui = auto

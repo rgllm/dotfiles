@@ -1,0 +1,18 @@
+# Ctrl-R only (Up keeps zsh's prefix search). Local history, no account: set auto_sync = true after `atuin register` to share it with the Air.
+auto_sync = false
+update_check = false
+search_mode = "fuzzy"
+filter_mode = "global"
+# In a repo, Ctrl-R cycles to "workspace": only commands run inside this repo
+workspaces = true
+style = "compact"
+inline_height = 20
+show_preview = true
+# Tab puts the command on the line to edit; Enter runs it
+enter_accept = true
+# Keep Bitwarden sessions and inline secrets out of history
+secrets_filter = true
+history_filter = ["BW_SESSION=", "bw unlock", "export .*(TOKEN|SECRET|KEY|PASSWORD)="]
+
+[stats]
+common_subcommands = ["git", "docker", "pnpm", "bun", "npm", "mise", "gh", "brew", "uv", "cargo"]

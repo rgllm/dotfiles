@@ -24,7 +24,7 @@ Then:
 |------|------|
 | `flake.nix`, `nix/darwin.nix` | macOS defaults, Touch ID sudo, Homebrew (from `Brewfile`), launchd jobs (skills-sync, weekly maintenance) |
 | `nix/home.nix` | Links every file in `home/` into `~`. The links point at the repo, not the Nix store, so edits apply without a rebuild |
-| `home/` | zsh, git, ssh, Ghostty, Neovim, mise, direnv, gh, Claude Code (settings, notification hook), Cursor MCP list, `~/.local/bin` |
+| `home/` | zsh, git, ssh, Ghostty, Starship, atuin, lazygit, Neovim, mise, direnv, gh, Claude Code (settings, notification hook), Cursor MCP list, `~/.local/bin` |
 | `seed/` | Configs the apps rewrite themselves (Codex, OpenLogi): copied once by `scripts/setup.sh` |
 | `Brewfile` | Developer CLIs, apps, fonts, App Store apps |
 | `scripts/setup.sh` | Runs on every rebuild: seeds, MCP registration in Claude Code and Codex, skills hub clone, `~/.Brewfile.local`, mise tools, drift report |
@@ -55,7 +55,15 @@ direnv exports them when you enter the folder. A note holds about 7 KB; split a 
 
 ## Shell
 
-Plain zsh, no framework: Starship prompt, Homebrew's zsh-autosuggestions and zsh-syntax-highlighting, mise for Node and Bun (it reads `.nvmrc`), direnv, zoxide, fzf. Startup is about 80 ms.
+Plain zsh, no framework: Homebrew's zsh-autosuggestions and zsh-syntax-highlighting, mise for Node and Bun (it reads `.nvmrc`), direnv, zoxide, fzf. Startup is about 110 ms. Ghostty, Starship, fzf, bat, delta and lazygit share the One Dark palette.
+
+- Prompt (`home/.config/starship.toml`): `<owner>/<repo>` with the repo name in bold, branch, a `wt` badge inside git worktrees, file counts and `+added -deleted` lines (what an agent has touched), a lock when direnv loaded Bitwarden secrets, toolchain versions on the right, duration of commands over 3 s, and the host only over SSH.
+- History: Ctrl-R is atuin (fuzzy, with each command's folder, duration and exit code; in a repo it cycles to "only this repo"); Up still searches by the typed prefix. `atuin stats` charts your most used commands. History stays local: set `auto_sync = true` after `atuin register` to share it with the Air.
+- fzf: Ctrl-T previews files with bat, Alt-C previews folders with eza; Ctrl-/ toggles the preview.
+- `repo [query]`: fuzzy-jump to any repo in `~/dev`, previewing its latest commits. `y`: yazi file manager with image/PDF/video previews in Ghostty; you land where you quit.
+- `lg`: lazygit, with delta diffs. Git pages through delta (syntax highlighting, line numbers, `n`/`N` between files).
+- `top` is btop; `dust` shows what fills a folder.
+- Ghostty notifies when a command of 30 s or more finishes in a pane you are not looking at, and asks before a program reads the clipboard.
 
 ## Git
 

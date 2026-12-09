@@ -39,18 +39,27 @@ macos-titlebar-style = transparent
 window-theme = ghostty
 window-padding-x = 16
 window-padding-y = 16
+window-padding-balance = true
 
 # --- AI & Agent Workflow Optimizations ---
 background-opacity = 0.98
 background-blur-radius = 20
-scrollback-limit = 500000
+# 100 MB per pane (the old 500000 was bytes, ~1/100 of the default): long agent sessions stay scrollable
+scrollback-limit-bytes = 100000000
 
 # Quake-style drop-down terminal for Codex/Agents (requires macOS Accessibility permission)
 keybind = global:cmd+shift+space=toggle_quick_terminal
+quick-terminal-size = 50%
+
+# Notify when a command that ran 30s+ finishes while this pane is not focused (builds, tests, agents)
+notify-on-command-finish = unfocused
+notify-on-command-finish-after = 30s
+notify-on-command-finish-action = notify
 
 # Clipboard Mastery
 copy-on-select = clipboard
-clipboard-read = allow
+# Ask before a program reads the clipboard (OSC 52): it often holds Bitwarden passwords
+clipboard-read = ask
 clipboard-write = allow
 clipboard-trim-trailing-spaces = true
 
@@ -61,12 +70,17 @@ keybind = cmd+h=goto_split:left
 keybind = cmd+l=goto_split:right
 keybind = cmd+k=goto_split:up
 keybind = cmd+j=goto_split:down
+# Cmd+Shift+Enter zooms a split, Cmd+Ctrl+= equalizes, Cmd+Up/Down jumps between prompts (defaults)
+split-divider-color = 3e4452
 
 # --- Core Behavior ---
 cursor-style = bar
 cursor-style-blink = true
 shell-integration = zsh
-macos-option-as-alt = true
+# sudo keeps Ghostty's terminfo; ssh-* stay off because ~/.zshrc wraps ssh for the Air
+shell-integration-features = sudo
+# Left Option is Alt (shell shortcuts); right Option still types accents and symbols
+macos-option-as-alt = left
 mouse-hide-while-typing = true
 window-save-state = always
 confirm-close-surface = false

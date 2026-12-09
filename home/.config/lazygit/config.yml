@@ -1,0 +1,10 @@
+gui:
+  nerdFontsVersion: "3"
+  showRandomTip: false
+git:
+  diffRenderers:
+    - type: stdinFilter
+      command: delta --dark --paging=never --line-numbers
+      colorArg: always
+os:
+  editPreset: nvim

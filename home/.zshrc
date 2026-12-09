@@ -4,6 +4,22 @@ export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) export PATH="$PNPM_HOME:$PATH" ;; esac
 export EDITOR=nvim
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export BAT_THEME="OneHalfDark"
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
+
+# fzf: fd for listing, previews with bat (files) and eza (folders), One Dark colours
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+export FZF_DEFAULT_OPTS="--height=60% --layout=reverse --border=rounded --info=inline-right \
+  --color=bg+:#3e4452,fg:#abb2bf,fg+:#ffffff,hl:#61afef,hl+:#61afef,info:#5c6370,border:#3e4452 \
+  --color=prompt:#c678dd,pointer:#c678dd,marker:#98c379,spinner:#56b6c2,header:#5c6370 \
+  --bind='ctrl-/:toggle-preview'"
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_CTRL_T_OPTS="--preview='bat --color=always --style=numbers --line-range=:300 {}'"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+export FZF_ALT_C_OPTS="--preview='eza --tree --level=2 --icons --color=always {}'"
+
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#5c6370'
 
 # History
 HISTFILE="$HOME/.zsh_history"
@@ -37,6 +53,8 @@ eval "$(starship init zsh)"
 eval "$(direnv hook zsh)"
 eval "$(zoxide init zsh)"
 source <(fzf --zsh)
+# After fzf so Ctrl-R is atuin; Up stays the prefix search below
+eval "$(atuin init zsh --disable-up-arrow)"
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
 # Aliases
@@ -55,6 +73,8 @@ alias gl='git pull --rebase'
 alias gco='git checkout'
 alias gs='git status -sb'
 alias glg='git log --oneline --graph --decorate --all'
+alias lg='lazygit'
+alias top='btop'
 alias gclean='git reset --hard HEAD && git clean -fd'
 alias d='docker'
 alias dc='docker compose'
@@ -69,6 +89,24 @@ ips() { ipconfig getifaddr en0 || ipconfig getifaddr en1 || echo "no ip"; }
 ports() { lsof -nP -iTCP -sTCP:LISTEN; }
 ql() { qlmanage -p "$@" >/dev/null 2>&1 & }
 cdf() { cd "$(fd -t d . "${1:-.}" | fzf)" || return 1; }
+
+# y: yazi file manager (image/PDF/video previews in Ghostty); cd to where you quit
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd)"
+  yazi "$@" --cwd-file="$tmp"
+  cwd="$(<"$tmp")"
+  [[ -n $cwd && $cwd != "$PWD" ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
+# repo: fuzzy-jump to any repo in ~/dev/<owner>/<repo>, previewing its latest commits
+repo() {
+  local dest
+  dest="$(fd -t d -d 2 . ~/dev --min-depth 2 | sed "s|$HOME/dev/||; s|/$||" |
+    fzf --query="$*" --select-1 --preview='git -C ~/dev/{} log --oneline --color=always -15 2>/dev/null || eza --tree -L 1 ~/dev/{}')" || return 1
+  cd "$HOME/dev/$dest"
+}
 
 # clone <owner/repo | repo>: clone into ~/dev/<owner>/<repo> (owner defaults to rgllm) and cd into it
 clone() {
