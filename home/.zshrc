@@ -41,7 +41,7 @@ zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*:git-checkout:*' sort false
 
 # fzf-tab (from nix/home.nix): Tab opens fzf with previews; < and > switch groups. Before autosuggestions/highlighting.
-_fzf_tab="/etc/profiles/per-user/$USER/share/fzf-tab/fzf-tab.plugin.zsh"
+_fzf_tab="$HOME/.local/share/zsh/fzf-tab/fzf-tab.plugin.zsh"
 if [[ -r $_fzf_tab ]]; then
   zstyle ':completion:*' menu no
   zstyle ':fzf-tab:*' use-fzf-default-opts yes

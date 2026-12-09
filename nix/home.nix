@@ -18,12 +18,12 @@ in
     {
       home.stateVersion = "25.05";
 
-      # zsh plugins Homebrew does not package; ~/.zshrc sources them from /etc/profiles/per-user
-      home.packages = [ pkgs.zsh-fzf-tab ];
-
       home.file = lib.genAttrs files (rel: {
         source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/${rel}";
-      });
+      }) // {
+        # zsh plugin Homebrew does not package; ~/.zshrc sources it from here
+        ".local/share/zsh/fzf-tab".source = "${pkgs.zsh-fzf-tab}/share/fzf-tab";
+      };
 
       home.activation.setup = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         run /bin/bash ${dotfiles}/scripts/setup.sh || echo "scripts/setup.sh failed; re-run it by hand"
