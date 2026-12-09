@@ -41,7 +41,7 @@ Not in the repo, by design:
 
 ## Code
 
-Every repo lives at `~/dev/<owner>/<repo>`; repos without a remote go in `~/dev/local/`. `clone <repo>` or `clone <owner>/<repo>` clones into place, registers it for background `git maintenance`, and `cd`s into it. `~/projects` is Codex's scratch space.
+Every repo lives at `~/dev/<owner>/<repo>`; repos without a remote go in `~/dev/local/`. `clone <repo>` or `clone <owner>/<repo>` clones into place, registers it for background `git maintenance`, and `cd`s into it. Codex chats without a project work in `~/.codex/workspaces`.
 
 ## Secrets
 

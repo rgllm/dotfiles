@@ -32,3 +32,7 @@ enabled = true
 
 [tui]
 notifications = true
+
+# Chats without a project get their folder here, not in ~/projects
+[desktop]
+projectlessWorkspaceRoot = "/Users/rgllm/.codex/workspaces"
