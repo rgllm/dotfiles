@@ -1,6 +1,6 @@
 name: flake-update
 
-# Weekly flake.lock bump, opened as a pull request only after the system builds.
+# Weekly flake.lock bump, committed to trunk only after the system builds (pull requests are off in this repo).
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   update:
@@ -20,15 +19,11 @@ jobs:
       - run: nix flake update
       - name: build
         run: nix build .#darwinConfigurations.mac.system
-      - name: open pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: commit to trunk
         run: |
           git diff --quiet flake.lock && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c flake-update
           git commit -am "chore(nix): update flake.lock"
-          git push -f origin flake-update
-          gh pr view flake-update >/dev/null 2>&1 || gh pr create --head flake-update --base trunk \
-            --title "chore(nix): update flake.lock" --body "Weekly \`nix flake update\`. The system built on macOS before this PR was opened."
+          git pull --rebase origin trunk
+          git push origin HEAD:trunk

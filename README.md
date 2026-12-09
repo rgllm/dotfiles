@@ -89,9 +89,9 @@ Claude Code, Codex, Cursor, Antigravity and T3 Code. Claude Code sends a macOS n
 
 MCP servers: one list in `home/.cursor/mcp.json`. Cursor reads it; `scripts/setup.sh` registers it in Claude Code and Codex.
 
-## Updates, all reviewed
+## Updates
 
-- `flake.lock`: a weekly workflow runs `nix flake update`, builds the system on macOS, and opens a pull request only if the build passes.
+- `flake.lock`: a weekly workflow runs `nix flake update`, builds the system on macOS, and commits to `trunk` only if the build passes. The maintenance job then reports the new commit; `rebuild` applies it.
 - GitHub Actions versions: Dependabot.
 - Skills: the `skills-update` pull request on `rgllm/agents`.
 - Homebrew and mise: the weekly maintenance job.
